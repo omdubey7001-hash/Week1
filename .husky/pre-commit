@@ -1,4 +1,20 @@
 #!/bin/sh
 
-echo "Husky hook working correctly"
+# 1. Block .env file
+if [ -f ".env" ]; then
+  echo "❌ ERROR: .env file detected. Remove it before committing."
+  exit 1
+fi
+
+# 2. Block logs folder from being committed
+if git ls-files --error-unmatch logs >/dev/null 2>&1; then
+  echo "❌ ERROR: logs/ folder must not be committed."
+  exit 1
+fi
+
+# 3. Auto-format JS files
+echo "🧹 Formatting JS files..."
+npx prettier --write "**/*.js"
+
+echo "✅ Pre-commit checks passed"
 
